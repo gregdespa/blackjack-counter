@@ -1,148 +1,137 @@
-# Blackjack Vision Lab
+<div align="center">
 
-Laboratoire **local** d'analyse du blackjack : simulateur interactif en argent fictif, vidéos importées dont l'analyse est
-autorisée, suivi exact de la composition du sabot, décisions optimales (stratégie de base, déviations Hi-Lo, espérance
-dépendante de la composition), side bets exacts (Perfect Pairs, 21+3), allocation de capital virtuel, backtesting massif.
-Extension Chrome (panneau latéral) + backend FastAPI Docker.
+<img src="docs/ui_screenshot.png" alt="Blackjack Vision Lab in the Chrome side panel" width="100%">
 
-> **Périmètre.** Simulateurs, vidéos autorisées, argent fictif. Aucun placement de mise, aucun clic automatisé, aucune connexion
-> à un casino réel, aucune capture d'onglet, aucun mécanisme de dissimulation. Les probabilités ne sont jamais des prédictions
-> de la prochaine carte.
+<br>
 
-## État honnête du projet (à lire d'abord)
+![Python](https://img.shields.io/badge/Python-10173a?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-10173a?style=flat-square&logo=fastapi&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-10173a?style=flat-square&logo=typescript&logoColor=3178c6)
+![React](https://img.shields.io/badge/React-10173a?style=flat-square&logo=react&logoColor=61dafb)
+![ONNX](https://img.shields.io/badge/ONNX-10173a?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-10173a?style=flat-square&logo=docker&logoColor=2496ed)
 
-* Tout a été développé et **testé sur Linux x86_64 (4 cœurs)**, pas sur ton Mac. **Docker n'a pas pu être exécuté** (pas de démon
-  dans l'environnement de développement) : les images ne sont pas vérifiées ici ; `docker compose config` valide la syntaxe, le CI
-  construit l'image backend en amd64 + arm64. Le premier `make start` chez toi est le vrai test.
-* Chrome macOS, Apple Silicon, WebGPU : **non mesurés**. Aucun modèle de vision ne tourne dans le navigateur ; l'import vidéo passe par le backend local.
-* La vision est évaluée sur des **cartes synthétiques** : sur de vraies vidéos la précision sera plus basse (voir `docs/LIMITATIONS.md`).
-* Pas de session de plusieurs heures en temps réel : remplacée par des soaks accélérés (millions d'évènements).
-* Des défauts réels ont été trouvés pendant la validation, puis corrigés : liste dans `docs/VALIDATION.md`.
+</div>
 
-## Lancement
+Eight decks, 416 cards, and a count of +6 that tells you almost nothing about what is actually left in the shoe.
 
-Prérequis : Docker Desktop (version Apple Silicon sur Mac M-series), Chrome ≥ 114.
+**Blackjack Vision Lab** keeps the full composition of the shoe, rank by rank, and uses it to compute the exact expected
+value of every move: hit, stand, double, split, surrender. It also prices Perfect Pairs and 21+3 from the cards that
+remain, and replays the whole thing over millions of simulated hands to see what the edge is worth. It runs as a Chrome
+side panel with a small FastAPI service behind it, all on your machine, with play money.
+
+It is a study tool. It does not place bets, click anything, or connect to a casino, and a probability here is never a
+guess at the next card.
+
+| | |
+|---|---|
+| **Shoe** | Tracks 13 ranks × 4 suits, flags shuffles, survives misread cards and corrections |
+| **Decisions** | Basic strategy, Hi-Lo deviations, then exact composition-dependent EV under a time budget |
+| **Side bets** | Perfect Pairs and 21+3, exact, checked against Monte Carlo |
+| **Table** | A playable multi-seat table in the panel, with side bets, insurance and a session P&L |
+| **Video** | Reads cards from a local MP4 you are allowed to analyze |
+| **Backtests** | 6 million hands per strategy, with confidence intervals and an out-of-sample check |
+
+<br>
+
+## The table
+
+The panel opens on a blackjack table. You deal, bet, and the move to play shows up in large type, recomputed after every
+card: orange for hit, green for stand, blue for double, purple for split, red for surrender, grey when the tracker
+cannot say. Side bets and insurance sit next to the main bet, and each bet remembers the true count it was placed at, so
+the session P&L tells you whether the count was actually worth anything.
+
+`Shift+N` starts a new shoe and clears the counters; undo brings the old one back. There are shortcuts for everything
+(AZERTY included), a compact and an advanced layout, and seven seats. A second tab holds the simulator, with injectable
+reading errors, replay, and import and export of the event log.
+
+<br>
+
+## Running it
+
+You need Docker Desktop and Chrome 114 or later.
 
 ```bash
-make setup          # vérifie macOS / CPU / RAM / Chrome / Docker, crée .env, construit les images
-docker compose up --build -d
+make setup
+make start
 ```
 
-Équivalent : `make start`. Le dossier `extension/dist/` est généré sur ta machine par le service `extension`.
-Le backend écoute sur `127.0.0.1:8000` uniquement ; santé : `curl http://127.0.0.1:8000/health` ; doc OpenAPI : `http://127.0.0.1:8000/docs`.
+Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and pick `extension/dist/`. Click the
+toolbar icon to open the panel. The backend listens on `127.0.0.1:8000` only. Without it, the table and the fast
+calculations still work; it is only needed for the slowest decision level and for video analysis.
 
-Autres commandes :
+`make test`, `make benchmark`, `make simulate` and `make train` do what they say. Without Docker, use the `make local-*`
+targets (Python 3.12, Node 20).
 
-```bash
-make stop           # arrêter
-make test           # pytest + typecheck + vitest dans Docker
-make benchmark      # latences Python + TypeScript -> docs/benchmarks_*.json
-make train          # régénère dataset synthétique, réentraîne et exporte les modèles ONNX
-make simulate       # études Monte Carlo -> docs/backtest_results.json
-make extension      # reconstruit extension/dist
-make logs           # journaux du backend
+<br>
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Table] --> E[Event log]
+    S[Simulator] --> E
+    V[MP4 video] --> VI[Card detection] --> E
+    E --> ST[Shoe tracker]
+    ST --> D[Decision engine]
+    ST --> SB[Side bets]
+    ST --> MH[Multi-seat risk]
+    D --> UI[Side panel]
+    SB --> UI
+    MH --> UI
+    D -. slowest level .-> API[FastAPI]
 ```
 
-Sans Docker : `make local-test`, `make local-extension`, `make local-backend` (Python ≥ 3.12 + `pip install -r backend/requirements-test.txt`, Node ≥ 20).
+Every card is an event in a log, and the shoe is rebuilt from that log. That is what makes corrections and undo safe: fix a
+misread card and the whole composition is recomputed from scratch. A state machine decides when a shoe has really been
+shuffled, and it needs two independent signals before it resets anything. Cards seen in the meantime are held back until
+you confirm.
 
-### Installer l'extension
+Decisions come in four levels. Basic strategy and deviations answer in under a tenth of a millisecond. The exact
+composition-dependent solver runs in a worker and takes between 1 and 40 ms. The last level reasons over plausible
+compositions when some cards were never seen, and runs on the backend in about a second and a half.
 
-1. `chrome://extensions` → activer **Mode développeur**.
-2. **Charger l'extension non empaquetée** → choisir `extension/dist/`.
-3. Cliquer l'icône de la barre d'outils : le **panneau latéral** s'ouvre.
-4. (Optionnel) backend démarré : le voyant « backend on » passe au vert ; sans backend, le simulateur et tous les calculs rapides fonctionnent.
+The engine exists twice, in Python as the reference and in TypeScript for speed in the browser. A script exports
+reference values from Python, and the TypeScript tests have to match them to 1e-9. Maths in [`docs/MATH.md`](docs/MATH.md),
+design in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Utilisation
+<br>
 
-* **Start → Deal** : le simulateur distribue ; pour chaque place que tu contrôles, l'action recommandée s'affiche en très gros
-  caractères (**HIT** orange · **STAND** vert · **DOUBLE** bleu · **SPLIT** violet · **SURRENDER** rouge · **INDETERMINATE** gris),
-  la main active est entourée. La décision est recalculée après chaque carte validée. Détails mathématiques : section dépliable.
-* **NEW SHOE** (toujours visible, `Shift+N`) : archive le sabot, réinitialise les 52 compteurs, RC, TC, pénétration et annule les calculs obsolètes.
-  *Undo reset* restaure le sabot précédent. *Confirm shuffle / Shuffle started / Cancel shuffle* pilotent la machine à états.
-* **Mode Compact / Advanced**, raccourcis configurables (`Shortcuts`), places 1–7 (`Seats`), profil de règles (`Rules`),
-  erreurs de reconnaissance et fautes injectables (`Sim noise`), correction manuelle d'un évènement (`Manual correction`),
-  `Replay`, `Export` / `Import` du journal, `Video…` (MP4 local, analysé par le backend local).
-* Le panneau *Performance* affiche p50/p95/p99 de chaque étape, mesurées dans ton navigateur.
+## Does it work?
 
-## Fonctionnalités
+**The numbers check out.** With 8 decks, S17, double after split and 3:2 blackjack, basic strategy loses 0.474 % per hand
+over 24 million simulated hands; the exact solver says 0.428 %. The generated strategy table matches the published one
+cell for cell (28 of 28), and the Hi-Lo deviations agree with the solver on 20 of 20. Perfect Pairs (25/12/6) has a
+house edge of 4.0964 % and 21+3 has 3.7039 %, each confirmed by closed form and by Monte Carlo.
 
-| Fonction | Statut | Preuve |
-|---|---|---|
-| Composition 13×4 (416 cartes), invariants, incertitude | ✅ | `tests/test_shoe_tracker.py`, `extension/tests/tracker.test.ts` |
-| Machine à états du sabot (9 états), signaux concordants, tampon, undo | ✅ | idem |
-| Journal d'évènements, corrections → recalcul, reconstruction | ✅ | idem |
-| Audit de manche (cartes manquées) + compactage (mémoire bornée) | ✅ | tests + soaks |
-| Comptage Hi-Lo, KO, Hi-Opt I/II, Omega II, Wong Halves, Zen, as, couleurs, composition complète | ✅ | `docs/MATH.md` |
-| Stratégie de base générée par règles (5 profils) | ✅ | 28/28 cellules = table publiée |
-| Déviations Hi-Lo (I18 + Fab 4) gardées par compatibilité de règles | ✅ Hi-Lo seulement | audit 20/20 |
-| EV exacte dépendante de la composition (stand/hit/double/surrender, assurance, even money) | ✅ | simulateur 4σ, TS = Python 1e-9 |
-| Split dépendant de la composition | ⚠️ approximation bornée, marquée `exact=false` | `test_sim_vs_solver.py` |
-| Niveaux 1–4, budget, annulation, version d'état | ✅ (L4 via backend) | tests API + worker |
-| Perfect Pairs, 21+3 exacts + Monte Carlo + variance + incertitude | ✅ | 4,0964 % / 3,7039 % |
-| Autres side bets (Top 3, Hot 3, Bust It, Lucky Lucky, Buster, Any Pair, Lucky Ladies) | ❌ non implémentés / non vérifiés — **rien n'est inventé** | `docs/LIMITATIONS.md` |
-| Multi-places (corrélation via le croupier), allocation sous contraintes, Kelly, incertitude | ✅ | `tests/test_multi_risk.py` |
-| Vision : rendu synthétique, template + MLP→ONNX, détection, suivi, import MP4 | ✅ sur cartes synthétiques | `docs/RESULTS.md` |
-| Extension MV3 (React/Vite/Tailwind, strict TS), workers, IndexedDB, e2e Chromium | ✅ | `extension/e2e/run.cjs` |
-| API FastAPI + WebSocket (16 endpoints) | ✅ | `tests/test_api.py` |
-| Docker / compose / Makefile / CI | ⚠️ écrits, non exécutés ici | `docker compose config` |
-| Tab Capture, Offscreen, WebGPU, WASM/Rust, PyTorch | ❌ volontairement non utilisés (voir `PLAN.md`) | |
+**Counting helps less than people think.** Each row is 6 million hands from a 1000-unit virtual bankroll.
 
-## Résultats réels
-
-| Suite | Résultat (dernière exécution complète) |
+| Strategy | EV per hand |
 |---|---|
-| `pytest tests` (Python : maths, tracker, décision, side bets, multi-places, API, vision, simulateur vs solveur) | **126 passés, 0 échec** (109 s) |
-| `tsc --noEmit` (TypeScript strict) | **0 erreur** |
-| `vitest run` (cœur TS vs vecteurs Python à 1e-9, tracker, simulateur, worker, compactage) | **159 passés, 0 échec** |
-| `extension/e2e/run.cjs` (extension **construite** chargée dans Chromium, 21 vérifications) | **PASS**, aucune erreur console/CSP |
-| `docker compose config` | valide (images **non construites** ici : pas de démon) |
+| Basic strategy, flat bet | -0.54 % |
+| Hi-Lo, 1-8 bet spread | -0.36 % |
+| Hi-Lo with back-counting | +0.11 % |
+| Bet sized from the exact composition, half-Kelly, sits out bad shoes | +0.30 % |
 
-Principaux chiffres (détail et tableaux complets dans [`docs/RESULTS.md`](docs/RESULTS.md)) :
+Penetration matters more than anything else: the same 1-8 spread goes from -0.45 % at 40 % penetration to +0.34 % at 85 %.
+Pick the best setting on one set of seeds and it drops from -0.09 % to -0.17 % on fresh ones, so the report shows that
+gap instead of hiding it. Everything is in [`docs/RESULTS.md`](docs/RESULTS.md).
 
-**Mathématiques**
-* Perfect Pairs 8 jeux 25/12/6 : avantage maison **4,0964 %** ; 21+3 : **3,7039 %** (références ≈ 4,10 % / 3,70 %), recoupés par formules fermées et Monte Carlo.
-* Avantage de départ stratégie de base (8 j, S17, DAS, 3:2) : simulateur 24 M de manches **-0.474 %** [-0.516 ; -0.432] ; optimum exact par composition : **−0,428 %**.
-* Table de stratégie générée = table publiée (28/28) ; déviations Hi-Lo cohérentes avec le solveur (20/20).
+**It is fast.** The shoe updates in 0.004 ms. The first answer after a card reaches the screen in 18 ms at p95 in
+Chromium, and the full exact answer in about 47 ms. Video analysis runs at 549 FPS on a synthetic 960×540 clip.
 
-**Backtesting** (capital virtuel 1000 u., 6 M de manches par ligne, détail dans RESULTS.md)
-* Basic + mise plate : -0.54 % / manche ; Hi-Lo + étalement 1-8 : -0.36 % ; Hi-Lo + back-counting : +0.11 % ; mise par composition (demi-Kelly, abstention possible) : **+0.30 %** (+0.61 % par unité misée, abstention 77 %).
-* À **50 % de pénétration**, un simple étalement Hi-Lo améliore l'EV (−0,36 % contre −0,54 %) mais elle **reste négative** ; seuls le back-counting ou le dimensionnement par composition avec abstention passent en positif, et l'effet de la pénétration domine (étalement 1-8 : de -0.45 % à 40 % à +0.34 % à 85 %).
-* Hors-échantillon : le meilleur paramétrage choisi en échantillon (-0.09 %) donne -0.17 % sur graines indépendantes : l'optimisme de sélection est mesuré, pas ignoré.
+**Vision is the weak spot.** On synthetic cards in styles it never saw during training, it reads 97.6 % of full cards
+correctly, and it got all 89 cards of a test video with no false positives. Real footage will do worse, because the cards
+and the lighting will not look like the training data. I have not measured it yet.
 
-**Objectifs de performance du cahier des charges vs mesures (cette machine, pas ton Mac)**
+<br>
 
-| Objectif | Mesuré |
-|---|---|
-| Analyse vidéo ≥ 30 FPS | pipeline complet **549 FPS** sur vidéo synthétique 960×540 (78 % d'images identiques ignorées) |
-| Inférence visuelle < 20 ms (médiane) | classification d'un coin **0.03 ms** (ONNX) / 0.42 ms (template) ; frame complète détection+classif. **4.7 ms** p50, 6.3 ms p95 |
-| Mise à jour du sabot < 1 ms | **0.0041 ms** p95 (Python), 0.0017 ms (TS) |
-| Réponse de référence < 5 ms | **0.0025 ms** p95 (TS) ; aller-retour API 4.7 ms p50 / 6.0 p95 |
-| Side bets < 30 ms | 21+3 : **0.22 ms** p95 (TS), 1.00 ms (Python) |
-| 1ʳᵉ réponse après carte < 50 ms | **10.4 / 17.6 / 18.0 ms** (p50/p95/p99, jusqu'au paint, Chromium, n=32) |
-| Latence totale p95 < 150 ms | **47.3 ms** p95 jusqu'au paint de la réponse L3 complète de la main active (Chromium, **n=18 seulement**, donc indicatif) |
+## What it does not do
 
-**Vision (cartes synthétiques, styles jamais vus à l'entraînement)** : carte complète 97.6 % (template), 97.1 % (MLP-ONNX) ; sur vidéo de 89 cartes : 89/89 évènements, composition exacte, 0 faux positif (les deux méthodes) ; avec augmentation dure ×1,6 : 68 % / 64 %.
+It was built and tested on Linux. The Docker images and the Mac side (Apple Silicon, WebGPU) have not been run yet, so your
+first `make start` is the real test. Splits use a bounded approximation and are marked as such, deviations exist for
+Hi-Lo only, and the other side bets (Top 3, Lucky Ladies and the rest) are left out rather than guessed. The full list
+is in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), and the bugs found and fixed along the way are in
+[`docs/VALIDATION.md`](docs/VALIDATION.md).
 
-**Mémoire (soak accéléré)** : sans compactage +472 Mo / M évènements (Python) et +365 Mo (Node) ; **avec compactage pente ≈ 0** (Python 293 Mo constant, Node 11.9 → 11.2 Mo après 300000 manches ; Chromium : tas plat ≈ 4.8 Mo après 260100 manches en 4 min).
-
-**Tracker et erreurs de reconnaissance** : une carte manquée silencieusement n'est plus « VALIDATED » (audit de manche) ; une carte **mal lue avec une confiance élevée** reste invisible tant que la composition n'est pas impossible (limite documentée).
-
-## Limitations restantes
-
-Voir [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). En bref : cartes synthétiques seulement ; cartes chevauchées non gérées ; pas de CNN ; split approché ;
-déviations Hi-Lo seulement ; règles non vérifiées sur une source en ligne ; Docker / macOS / WebGPU non testés ici ; pas de soak de plusieurs heures en temps réel ;
-en mode vidéo, aucun signal de mélange n'est produit par la vision (confirmation manuelle ou `NEW SHOE`).
-
-## Optimisations encore envisageables
-
-* Réentraîner un CNN sur des captures réelles de la source autorisée ; gérer les cartes en éventail (détection « coin d'abord »).
-* Inférence vision dans le navigateur (ONNX Runtime Web + WebGPU) une fois un modèle validé sur données réelles.
-* Table de transposition partagée pour le solveur TS (clés numériques au lieu de chaînes) ; WASM seulement si les budgets ne sont plus tenus.
-* Déviations pour d'autres systèmes (avec références vérifiées) ; split exact par énumération conjointe.
-* Compaction par SQLite côté extension (OPFS) et reprise de table simulée.
-
-## Structure
-
-`rule_profiles/ shoe_tracker/ decision_engine/ sidebet_engine/ multi_hand_engine/ bankroll_simulator/ risk_engine/ uncertainty_engine/
-simulator/ backtesting/ vision/ backend/ extension/ models/ datasets/ benchmarks/ tests/ docker/ docs/ scripts/` — voir `docs/ARCHITECTURE.md`,
-`docs/MATH.md`, `PLAN.md`.
+Next on the list is a card reader trained on real footage, running in the browser, and exact splits.
