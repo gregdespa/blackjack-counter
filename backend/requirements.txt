@@ -1,0 +1,11 @@
+# Runtime (pinned to the versions the test-suite was run with; all have linux/arm64 and linux/amd64 wheels)
+numpy==2.5.3
+scipy==1.18.1
+numba==0.68.1
+llvmlite==0.50.0
+pydantic==2.13.5
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+opencv-python-headless==5.1.0.95
+onnxruntime==1.29.0

@@ -1,0 +1,87 @@
+# Blackjack Vision Lab - `docker compose up --build -d` starts the backend and (re)builds extension/dist on the host.
+# Every published port is bound to 127.0.0.1 only. No `platform:` key => native arch (no x86 emulation on Apple Silicon).
+name: bjlab
+
+x-common: &common
+  restart: unless-stopped
+  init: true
+  env_file:
+    - path: .env
+      required: false
+
+services:
+  backend:
+    <<: *common
+    build: { context: ., dockerfile: docker/Dockerfile.backend }
+    image: bjlab-backend:local
+    ports:
+      - "127.0.0.1:${BJLAB_PORT:-8000}:8000"
+    volumes:
+      - bjlab-data:/data
+    environment:
+      BJLAB_DB: /data/bjlab.sqlite3
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "${BJLAB_CPUS:-3}", memory: "${BJLAB_MEM:-3g}" }
+    read_only: false
+    security_opt: ["no-new-privileges:true"]
+
+  extension:
+    build: { context: ., dockerfile: docker/Dockerfile.extension }
+    image: bjlab-extension:local
+    restart: "no"
+    volumes:
+      - ./extension/dist:/app/extension/dist      # compiled extension appears on the host (load it unpacked in Chrome)
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 2g }
+
+  # ---- on-demand jobs: docker compose --profile <name> run --rm <service> ------------------------------
+  test:
+    profiles: ["test"]
+    build: { context: ., dockerfile: docker/Dockerfile.test }
+    image: bjlab-test:local
+    restart: "no"
+    deploy: { resources: { limits: { cpus: "${BJLAB_CPUS:-3}", memory: 4g } } }
+
+  train:
+    profiles: ["train"]
+    build: { context: ., dockerfile: docker/Dockerfile.train }
+    image: bjlab-train:local
+    restart: "no"
+    volumes:
+      - ./models:/app/models
+      - ./datasets:/app/datasets
+      - ./docs:/app/docs
+    deploy: { resources: { limits: { cpus: "${BJLAB_CPUS:-3}", memory: 4g } } }
+
+  simulate:
+    profiles: ["sim"]
+    build: { context: ., dockerfile: docker/Dockerfile.backend }
+    image: bjlab-backend:local
+    restart: "no"
+    working_dir: /app
+    command: ["python", "-m", "backtesting.studies", "validate", "compare"]
+    volumes:
+      - ./docs:/app/docs
+    user: "0:0"
+    deploy: { resources: { limits: { cpus: "${BJLAB_CPUS:-3}", memory: 4g } } }
+
+  benchmark:
+    profiles: ["bench"]
+    build: { context: ., dockerfile: docker/Dockerfile.test }
+    image: bjlab-test:local
+    restart: "no"
+    command: ["sh", "-c", "python -m benchmarks.bench_python && cd extension && npm run bench"]
+    volumes:
+      - ./docs:/app/docs
+    deploy: { resources: { limits: { cpus: "${BJLAB_CPUS:-3}", memory: 4g } } }
+
+volumes:
+  bjlab-data:

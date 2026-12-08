@@ -1,0 +1,171 @@
+{
+ "no_compaction": {
+  "compaction_every_rounds": 0,
+  "rounds": 200000,
+  "events": 2206072,
+  "seconds": 51.53138089179993,
+  "rss_baseline_mb": 101.21875,
+  "rss_final_mb": 1129.578125,
+  "rss_peak_mb": 1129.578125,
+  "mb_per_million_events_second_half": 472.0234301988669,
+  "final_journal_events": 2437125,
+  "final_archived_shoes": 10351,
+  "samples": [
+   {
+    "rounds": 20000,
+    "events": 220722,
+    "rss_mb": 204.375,
+    "journal": 243827,
+    "archived_shoes": 1035
+   },
+   {
+    "rounds": 40000,
+    "events": 440980,
+    "rss_mb": 307.30859375,
+    "journal": 487187,
+    "archived_shoes": 2069
+   },
+   {
+    "rounds": 60000,
+    "events": 661502,
+    "rss_mb": 401.24609375,
+    "journal": 730811,
+    "archived_shoes": 3103
+   },
+   {
+    "rounds": 80000,
+    "events": 882243,
+    "rss_mb": 513.46484375,
+    "journal": 974657,
+    "archived_shoes": 4138
+   },
+   {
+    "rounds": 100000,
+    "events": 1102839,
+    "rss_mb": 606.4921875,
+    "journal": 1218361,
+    "archived_shoes": 5174
+   },
+   {
+    "rounds": 120000,
+    "events": 1323472,
+    "rss_mb": 702.51953125,
+    "journal": 1462099,
+    "archived_shoes": 6209
+   },
+   {
+    "rounds": 140000,
+    "events": 1544196,
+    "rss_mb": 844.75,
+    "journal": 1705931,
+    "archived_shoes": 7245
+   },
+   {
+    "rounds": 160000,
+    "events": 1764794,
+    "rss_mb": 925.7421875,
+    "journal": 1949634,
+    "archived_shoes": 8280
+   },
+   {
+    "rounds": 180000,
+    "events": 1985445,
+    "rss_mb": 1032.12109375,
+    "journal": 2193393,
+    "archived_shoes": 9316
+   },
+   {
+    "rounds": 200000,
+    "events": 2206072,
+    "rss_mb": 1129.578125,
+    "journal": 2437125,
+    "archived_shoes": 10351
+   }
+  ]
+ },
+ "with_compaction": {
+  "compaction_every_rounds": 5000,
+  "rounds": 200000,
+  "events": 2206072,
+  "seconds": 45.55714726448059,
+  "rss_baseline_mb": 293.6171875,
+  "rss_final_mb": 292.81640625,
+  "rss_peak_mb": 293.80078125,
+  "mb_per_million_events_second_half": -2.065271859878229e-15,
+  "final_journal_events": 620,
+  "final_archived_shoes": 3,
+  "samples": [
+   {
+    "rounds": 20000,
+    "events": 220722,
+    "rss_mb": 293.80078125,
+    "journal": 541,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 40000,
+    "events": 440980,
+    "rss_mb": 293.80078125,
+    "journal": 513,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 60000,
+    "events": 661502,
+    "rss_mb": 292.81640625,
+    "journal": 548,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 80000,
+    "events": 882243,
+    "rss_mb": 292.81640625,
+    "journal": 647,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 100000,
+    "events": 1102839,
+    "rss_mb": 292.81640625,
+    "journal": 566,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 120000,
+    "events": 1323472,
+    "rss_mb": 292.81640625,
+    "journal": 591,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 140000,
+    "events": 1544196,
+    "rss_mb": 292.81640625,
+    "journal": 636,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 160000,
+    "events": 1764794,
+    "rss_mb": 292.81640625,
+    "journal": 519,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 180000,
+    "events": 1985445,
+    "rss_mb": 292.81640625,
+    "journal": 522,
+    "archived_shoes": 3
+   },
+   {
+    "rounds": 200000,
+    "events": 2206072,
+    "rss_mb": 292.81640625,
+    "journal": 620,
+    "archived_shoes": 3
+   }
+  ]
+ },
+ "human_pace_note": "about 1000 events/hour (1 round / 30 s, 3 seats): memory growth without compaction is a few MB per 8 h"
+}

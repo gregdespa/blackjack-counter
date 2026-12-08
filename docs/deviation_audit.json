@@ -1,0 +1,202 @@
+[
+ {
+  "name": "16v10",
+  "index": 0,
+  "mode": "ge",
+  "deviation": "STAND",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "15v10",
+  "index": 4,
+  "mode": "ge",
+  "deviation": "STAND",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "10,10v5",
+  "index": 5,
+  "mode": "ge",
+  "deviation": "SPLIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "STAND",
+  "solver_at_high_tc": "SPLIT",
+  "agree": true
+ },
+ {
+  "name": "10,10v6",
+  "index": 4,
+  "mode": "ge",
+  "deviation": "SPLIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "STAND",
+  "solver_at_high_tc": "SPLIT",
+  "agree": true
+ },
+ {
+  "name": "10v10",
+  "index": 4,
+  "mode": "ge",
+  "deviation": "DOUBLE",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "DOUBLE",
+  "agree": true
+ },
+ {
+  "name": "12v3",
+  "index": 2,
+  "mode": "ge",
+  "deviation": "STAND",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "12v2",
+  "index": 3,
+  "mode": "ge",
+  "deviation": "STAND",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "11vA",
+  "index": 1,
+  "mode": "ge",
+  "deviation": "DOUBLE",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "DOUBLE",
+  "agree": true
+ },
+ {
+  "name": "9v2",
+  "index": 1,
+  "mode": "ge",
+  "deviation": "DOUBLE",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "DOUBLE",
+  "agree": true
+ },
+ {
+  "name": "10vA",
+  "index": 4,
+  "mode": "ge",
+  "deviation": "DOUBLE",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "DOUBLE",
+  "agree": true
+ },
+ {
+  "name": "9v7",
+  "index": 3,
+  "mode": "ge",
+  "deviation": "DOUBLE",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "DOUBLE",
+  "agree": true
+ },
+ {
+  "name": "16v9",
+  "index": 5,
+  "mode": "ge",
+  "deviation": "STAND",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "13v2",
+  "index": -1,
+  "mode": "lt",
+  "deviation": "HIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "12v4",
+  "index": 0,
+  "mode": "lt",
+  "deviation": "HIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "12v5",
+  "index": -2,
+  "mode": "lt",
+  "deviation": "HIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "12v6",
+  "index": -1,
+  "mode": "lt",
+  "deviation": "HIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "13v3",
+  "index": -2,
+  "mode": "lt",
+  "deviation": "HIT",
+  "basic": "STAND",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "STAND",
+  "agree": true
+ },
+ {
+  "name": "14v10s",
+  "index": 3,
+  "mode": "ge",
+  "deviation": "SURRENDER",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "SURRENDER",
+  "agree": true
+ },
+ {
+  "name": "15v10s",
+  "index": 0,
+  "mode": "ge",
+  "deviation": "SURRENDER",
+  "basic": "SURRENDER",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "SURRENDER",
+  "agree": true
+ },
+ {
+  "name": "15v9s",
+  "index": 2,
+  "mode": "ge",
+  "deviation": "SURRENDER",
+  "basic": "HIT",
+  "solver_at_low_tc": "HIT",
+  "solver_at_high_tc": "SURRENDER",
+  "agree": true
+ }
+]

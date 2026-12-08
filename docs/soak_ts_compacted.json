@@ -1,0 +1,63 @@
+{
+ "compaction": true,
+ "rounds": 300000,
+ "final_journal_events": 458,
+ "archived_shoes": 3,
+ "seconds": 8.014,
+ "heap_baseline_mb": 11.872291564941406,
+ "heap_final_mb": 11.21649169921875,
+ "mb_per_million_events_second_half": -0.01050082120028409,
+ "perf_ring_capacity_respected": true,
+ "samples": [
+  {
+   "rounds": 30000,
+   "heap_mb": 12.755401611328125,
+   "journal": 619
+  },
+  {
+   "rounds": 60000,
+   "heap_mb": 12.753097534179688,
+   "journal": 559
+  },
+  {
+   "rounds": 90000,
+   "heap_mb": 12.797737121582031,
+   "journal": 647
+  },
+  {
+   "rounds": 120000,
+   "heap_mb": 12.765609741210938,
+   "journal": 547
+  },
+  {
+   "rounds": 150000,
+   "heap_mb": 11.315284729003906,
+   "journal": 572
+  },
+  {
+   "rounds": 180000,
+   "heap_mb": 11.216033935546875,
+   "journal": 458
+  },
+  {
+   "rounds": 210000,
+   "heap_mb": 11.248367309570312,
+   "journal": 555
+  },
+  {
+   "rounds": 240000,
+   "heap_mb": 11.258682250976562,
+   "journal": 580
+  },
+  {
+   "rounds": 270000,
+   "heap_mb": 11.212799072265625,
+   "journal": 446
+  },
+  {
+   "rounds": 300000,
+   "heap_mb": 11.21649169921875,
+   "journal": 458
+  }
+ ]
+}

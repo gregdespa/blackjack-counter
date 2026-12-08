@@ -1,0 +1,9 @@
+.git
+**/node_modules
+extension/dist
+**/__pycache__
+**/*.pyc
+.pytest_cache
+*.sqlite3
+docs/*.log
+extension/e2e/screenshot.png

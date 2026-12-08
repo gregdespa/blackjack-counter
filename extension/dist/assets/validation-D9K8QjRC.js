@@ -1,0 +1,1 @@
+import{_ as h}from"./sidepanel-BFmt2jty.js";function l(o,a){const r=h(o),e=new Int16Array(52).fill(o.rules.decks),i=o.phase==="PLAYER"?r.pos-1:r.pos;for(let t=0;t<i;t++)e[r.shoe[t]]--;let s=0,n=0;for(let t=0;t<52;t++)s+=Math.abs(e[t]-a[t]),n+=e[t];return{mismatch:s,truthRemaining:n}}export{l as compareToTruth};

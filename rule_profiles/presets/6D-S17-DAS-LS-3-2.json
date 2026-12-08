@@ -1,0 +1,36 @@
+{
+  "name": "6D-S17-DAS-LS-3:2",
+  "decks": 6,
+  "blackjack_payout": 1.5,
+  "dealer_hits_soft_17": false,
+  "double_after_split": true,
+  "double_restriction": "any",
+  "max_split_hands": 4,
+  "resplit_aces": false,
+  "hit_split_aces": false,
+  "surrender": "late",
+  "insurance": true,
+  "even_money": true,
+  "european_no_hole_card": false,
+  "enhc_original_bet_only": false,
+  "dealer_peek": true,
+  "deal_order": "round_robin_dealer_last",
+  "max_seats": 7,
+  "penetration": 0.5,
+  "shoe_change_hint_cards": null,
+  "sidebet_pays": {
+    "perfect_pairs": {
+      "mixed": 6.0,
+      "coloured": 12.0,
+      "perfect": 25.0
+    },
+    "twentyone_plus_three": {
+      "flush": 5.0,
+      "straight": 10.0,
+      "three_of_a_kind": 30.0,
+      "straight_flush": 40.0,
+      "suited_trips": 100.0
+    }
+  },
+  "notes": "Profil de reference configurable. Hypothese, non verifiee en ligne."
+}
